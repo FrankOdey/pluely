@@ -12,21 +12,24 @@ import { CopyButton } from "./copy-button";
 
 interface MarkdownRendererProps {
   children: string;
+  className?: string; // Optional className prop
 }
 
-export function Markdown({ children }: MarkdownRendererProps) {
+export function Markdown({ children, className }: MarkdownRendererProps) {
   const fixedMarkdown = children
     .replace(/\\\[(.*?)\\\]/gs, "$$$1$$") // display math
     .replace(/\\\((.*?)\\\)/gs, "$$$1$"); // inline math
 
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkMath]}
-      rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeKatex]}
-      components={COMPONENTS as any}
-    >
-      {fixedMarkdown}
-    </ReactMarkdown>
+    <div className={className}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeKatex]}
+        components={COMPONENTS as any}
+      >
+        {fixedMarkdown}
+      </ReactMarkdown>
+    </div>
   );
 }
 

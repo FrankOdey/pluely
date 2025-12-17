@@ -1,13 +1,12 @@
 import { Card, Header } from "@/components";
 import { RESPONSE_LENGTHS } from "@/lib";
-import { useApp } from "@/contexts";
 import { updateResponseLength } from "@/lib/storage/response-settings.storage";
 import { useState, useEffect } from "react";
 import { getResponseSettings } from "@/lib";
 import { CheckCircle2 } from "lucide-react";
 
 export const ResponseLength = () => {
-  const { hasActiveLicense } = useApp();
+  // removed hasActiveLicense
   const [selectedLength, setSelectedLength] = useState<string>("auto");
 
   useEffect(() => {
@@ -16,9 +15,7 @@ export const ResponseLength = () => {
   }, []);
 
   const handleLengthChange = (lengthId: string) => {
-    if (!hasActiveLicense) {
-      return;
-    }
+    // License check removed
     setSelectedLength(lengthId);
     updateResponseLength(lengthId);
   };
@@ -35,11 +32,10 @@ export const ResponseLength = () => {
         {RESPONSE_LENGTHS.map((length) => (
           <Card
             key={length.id}
-            className={`relative p-4 border lg:border-2 shadow-none cursor-pointer transition-all ${
-              selectedLength === length.id
-                ? "border-primary"
-                : "border-border hover:border-primary/50"
-            } ${!hasActiveLicense ? "opacity-50 cursor-not-allowed" : ""}`}
+            className={`relative p-4 border lg:border-2 shadow-none cursor-pointer transition-all ${selectedLength === length.id
+              ? "border-primary"
+              : "border-border hover:border-primary/50"
+              }`}
             onClick={() => handleLengthChange(length.id)}
           >
             <div className="space-y-1">

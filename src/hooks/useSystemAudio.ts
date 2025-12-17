@@ -11,7 +11,6 @@ import {
 } from "@/config";
 import {
   safeLocalStorage,
-  shouldUsePluelyAPI,
   generateConversationTitle,
   saveConversation,
   CONVERSATION_SAVE_DEBOUNCE_MS,
@@ -66,6 +65,53 @@ export interface ChatConversation {
 export type useSystemAudioType = ReturnType<typeof useSystemAudio>;
 
 export function useSystemAudio() {
+  // @ts-ignore
+  const isTauri = typeof window !== 'undefined' && (window.__TAURI_INTERNALS__ !== undefined || window.__TAURI__ !== undefined);
+
+  if (!isTauri) {
+    return {
+      capturing: false,
+      isProcessing: false,
+      isAIProcessing: false,
+      lastTranscription: "",
+      lastAIResponse: "",
+      error: "",
+      setupRequired: false,
+      startCapture: async () => { },
+      stopCapture: async () => { },
+      handleSetup: async () => { },
+      isPopoverOpen: false,
+      setIsPopoverOpen: () => { },
+      conversation: { id: "", title: "", messages: [], createdAt: 0, updatedAt: 0 },
+      setConversation: () => { },
+      processWithAI: async () => { },
+      useSystemPrompt: false,
+      setUseSystemPrompt: () => { },
+      contextContent: "",
+      setContextContent: () => { },
+      startNewConversation: () => { },
+      resizeWindow: () => { },
+      quickActions: [],
+      addQuickAction: () => { },
+      removeQuickAction: () => { },
+      isManagingQuickActions: false,
+      setIsManagingQuickActions: () => { },
+      showQuickActions: false,
+      setShowQuickActions: () => { },
+      handleQuickActionClick: async () => { },
+      vadConfig: DEFAULT_VAD_CONFIG,
+      updateVadConfiguration: async () => { },
+      isContinuousMode: false,
+      isRecordingInContinuousMode: false,
+      recordingProgress: 0,
+      manualStopAndSend: async () => { },
+      startContinuousRecording: async () => { },
+      ignoreContinuousRecording: async () => { },
+      scrollAreaRef: { current: null },
+      stream: null
+    };
+  }
+
   const { resizeWindow } = useWindowResize();
   const globalShortcuts = useGlobalShortcuts();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
@@ -237,8 +283,7 @@ export function useSystemAudio() {
             }
             const audioBlob = new Blob([bytes], { type: "audio/wav" });
 
-            const usePluelyAPI = await shouldUsePluelyAPI();
-            if (!selectedSttProvider.provider && !usePluelyAPI) {
+            if (!selectedSttProvider.provider) {
               setError("No speech provider selected.");
               return;
             }
@@ -247,7 +292,7 @@ export function useSystemAudio() {
               (p) => p.id === selectedSttProvider.provider
             );
 
-            if (!providerConfig && !usePluelyAPI) {
+            if (!providerConfig) {
               setError("Speech provider config not found.");
               return;
             }
@@ -464,8 +509,7 @@ export function useSystemAudio() {
 
         let fullResponse = "";
 
-        const usePluelyAPI = await shouldUsePluelyAPI();
-        if (!selectedAIProvider.provider && !usePluelyAPI) {
+        if (!selectedAIProvider.provider) {
           setError("No AI provider selected.");
           return;
         }
@@ -473,14 +517,14 @@ export function useSystemAudio() {
         const provider = allAiProviders.find(
           (p) => p.id === selectedAIProvider.provider
         );
-        if (!provider && !usePluelyAPI) {
+        if (!provider) {
           setError("AI provider config not found.");
           return;
         }
 
         try {
           for await (const chunk of fetchAIResponse({
-            provider: usePluelyAPI ? undefined : provider,
+            provider: provider,
             selectedProvider: selectedAIProvider,
             systemPrompt: prompt,
             history: previousMessages,
@@ -720,7 +764,7 @@ export function useSystemAudio() {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
-      invoke("stop_system_audio_capture").catch(() => {});
+      invoke("stop_system_audio_capture").catch(() => { });
     };
   }, []);
 

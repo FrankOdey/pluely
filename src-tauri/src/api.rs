@@ -90,6 +90,7 @@ pub struct AudioResponse {
 
 // Chat API Structs
 #[derive(Debug, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct ChatRequest {
     user_message: String,
     system_prompt: Option<String>,
@@ -98,6 +99,7 @@ pub struct ChatRequest {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct ChatResponse {
     success: bool,
     message: Option<String>,
@@ -255,7 +257,14 @@ pub async fn transcribe_audio(
                     primary_error.clone()
                 };
                 async move {
-                    report_api_error(app, error_msg, "/api/transcribe".to_string(), error_model, error_provider).await;
+                    report_api_error(
+                        app,
+                        error_msg,
+                        "/api/transcribe".to_string(),
+                        error_model,
+                        error_provider,
+                    )
+                    .await;
                 }
             });
             Err("Transcription failed. Please try again.".to_string())
@@ -575,7 +584,8 @@ pub async fn chat_stream_response(
                 let model = model.clone();
                 let error_msg = e.to_string();
                 async move {
-                    report_api_error(app, error_msg, "/api/chat".to_string(), model, provider).await;
+                    report_api_error(app, error_msg, "/api/chat".to_string(), model, provider)
+                        .await;
                 }
             });
             return Err(final_message);
@@ -687,7 +697,8 @@ pub async fn chat_stream_response(
                     let model = model.clone();
                     let error_msg = e.to_string();
                     async move {
-                        report_api_error(app, error_msg, "/api/chat".to_string(), model, provider).await;
+                        report_api_error(app, error_msg, "/api/chat".to_string(), model, provider)
+                            .await;
                     }
                 });
                 return Err(final_message);

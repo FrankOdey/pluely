@@ -23,7 +23,7 @@ export const Sidebar = () => {
         </div>
         <div className="flex flex-col">
           <h1 className="text-xs lg:text-md font-semibold text-foreground transition-all duration-300">
-            Pluely
+            Syntra
           </h1>
           <span className="text-[8px] lg:text-[10px] text-muted-foreground -mt-1 block">
             {isLoading ? "Loading..." : `(v${version})`}
@@ -65,30 +65,37 @@ export const Sidebar = () => {
               title={item.title}
               size="sm"
               variant="outline"
-              onClick={() => openUrl(item.link)}
+              onClick={() => {
+                // @ts-ignore
+                if (typeof window !== 'undefined' && window.__TAURI__ === undefined) {
+                  window.open(item.link, '_blank');
+                } else {
+                  openUrl(item.link);
+                }
+              }}
             >
               <item.icon className="size-3 lg:size-4 transition-all duration-300" />
             </Button>
           ))}
         </div>
 
-        {footerItems.map((item, index) => (
-          <a
-            href={item.href}
-            onClick={item.action}
-            target="_blank"
-            rel="noopener noreferrer"
-            key={`${item.label}-${index}`}
-            className={cn(
-              "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs lg:text-sm text-sidebar-foreground/70 transition-all duration-300 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            )}
-          >
-            <div className="flex items-center gap-3">
-              <item.icon className="size-3 lg:size-4 transition-all duration-300" />
-              {item.label}
-            </div>
-          </a>
-        ))}
+        {footerItems.map((item, index) => {
+          const ItemIcon = item.icon;
+          return (
+            <button
+              onClick={item.action}
+              key={`${item.label}-${index}`}
+              className={cn(
+                "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-xs lg:text-sm text-sidebar-foreground/70 transition-all duration-300 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <ItemIcon className="size-3 lg:size-4 transition-all duration-300" />
+                {item.label}
+              </div>
+            </button>
+          );
+        })}
       </div>
     </aside>
   );
